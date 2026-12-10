@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+db.sqlite3
+.env
+.env.local
+*serviceAccount*.json
+*firebase-adminsdk*.json
+node_modules/
+dist/
+.DS_Store
