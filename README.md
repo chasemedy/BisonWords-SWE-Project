@@ -1,5 +1,7 @@
 # BisonWords
 
+Uploaded in one go.
+
 A web word-guessing game for CSCI 375 Software Engineering. Players find a hidden word in a limited number of guesses using color-coded feedback, across four ways to play: a shared daily puzzle, Solitaire, user-made Challenges, and real-time Multiplayer races. Leaderboards and badges keep people coming back.
 
 **Team:** Kwesi Michai, Jillian Drake, Marquez Perry, Grace Flores, Chase Medy
