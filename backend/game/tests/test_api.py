@@ -28,6 +28,13 @@ class AuthTests(TestCase):
         data = client.patch("/api/me/", {"display_name": "C. Medy"}, format="json").json()
         self.assertEqual(data["display_name"], "C. Medy")
 
+    def test_public_config_hides_firebase_until_configured(self):
+        self.assertEqual(APIClient().get("/api/config/").json(), {"firebase": None})
+        env = {"FIREBASE_WEB_API_KEY": "k", "FIREBASE_AUTH_DOMAIN": "d", "FIREBASE_PROJECT_ID": "p"}
+        with mock.patch.dict("os.environ", env):
+            data = APIClient().get("/api/config/").json()["firebase"]
+        self.assertEqual(data["projectId"], "p")
+
     def test_categories_are_public(self):
         keys = [c["key"] for c in APIClient().get("/api/categories/").json()]
         self.assertIn("howard", keys)

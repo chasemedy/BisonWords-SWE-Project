@@ -1,15 +1,17 @@
-// Firebase setup. If the VITE_FIREBASE_* variables are missing, `firebaseEnabled`
-// is false and the app falls back to dev sign-in (works with the backend's
-// ALLOW_DEV_AUTH setting).
+// Firebase setup. Config comes from VITE_FIREBASE_* at build time, or from the
+// server's /api/config/ at run time (main.jsx loads it before the app starts).
+// With neither, `firebaseEnabled` is false and the app uses dev sign-in, which
+// works with the backend's ALLOW_DEV_AUTH setting.
 import { initializeApp } from 'firebase/app'
 import { GoogleAuthProvider, getAuth } from 'firebase/auth'
 
-const config = {
+const fromBuild = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
+const config = fromBuild.apiKey ? fromBuild : window.__BISONWORDS_CONFIG__?.firebase || {}
 
 export const firebaseEnabled = Boolean(config.apiKey && config.authDomain && config.projectId)
 

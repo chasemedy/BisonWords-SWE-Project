@@ -47,10 +47,40 @@ Once `FIREBASE_CREDENTIALS` is set, dev sign-in turns off automatically. Never c
 
 ```bash
 cd backend
-python manage.py test game     # 41 tests, dictionary API is mocked
+python manage.py test game     # 42 tests, dictionary API is mocked
 flake8                         # style check
 cd ../frontend && npm run build && npm run lint
 ```
+
+## Deploying (Render, free)
+
+The whole app deploys as **one web service**: Django serves the API, the multiplayer WebSocket, and the built React app from the same address. A free Postgres database stores the data. `Dockerfile` builds it and `render.yaml` describes both pieces, so setup is a few clicks.
+
+1. **Push this folder to GitHub** (skip if it's already in your team's repo):
+   ```bash
+   git init && git add . && git commit -m "BisonWords"
+   git branch -M main
+   git remote add origin https://github.com/<you>/bisonwords.git   # make an empty repo on github.com first
+   git push -u origin main
+   ```
+2. Go to [render.com](https://render.com) and sign up with your GitHub account.
+3. Click **New > Blueprint**, pick the repo, and click **Apply**. Render creates the `bisonwords` web service and the `bisonwords-db` database and connects them.
+4. Wait for the first build to finish (about 5 to 10 minutes). Your app is live at `https://bisonwords-XXXX.onrender.com`, shown at the top of the service page.
+
+Every push to `main` redeploys automatically.
+
+**Free tier things to know**
+
+- The service **sleeps after 15 minutes** with no visitors, and the first visit after that takes up to a minute to wake it. Open the link a minute before you record or present.
+- The free database **expires 30 days after you create it**, which covers the 2-week grading window. Create it no earlier than you need to.
+- Sign-in uses **dev sign-in** (type a name) by default, set by `ALLOW_DEV_AUTH=true`. Good enough for a class demo, but anyone can type any name.
+
+**Turning on Google sign-in (optional)**
+
+1. In the Firebase console, enable **Authentication > Sign-in method > Google**, and under **Authentication > Settings > Authorized domains**, add your `onrender.com` address.
+2. In Render, open the `bisonwords` service, go to **Environment**, and add `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, and `FIREBASE_APP_ID` (from Firebase **Project settings > Your apps**).
+3. Under **Environment > Secret Files**, add a file named `firebase.json` containing your service account key, then add `FIREBASE_CREDENTIALS=/etc/secrets/firebase.json`.
+4. Set `ALLOW_DEV_AUTH` to `false` and save. Render redeploys, and the sign-in page switches to Google.
 
 ## How the PRD maps to the code
 
@@ -89,6 +119,7 @@ All endpoints are under `/api/` and need `Authorization: Bearer <Firebase ID tok
 
 | Method | Path | What it does |
 |---|---|---|
+| GET | `config/` | Firebase web config, or null if not set (public) |
 | GET | `categories/` | Category list (public) |
 | GET | `badges/` | All badge definitions (public) |
 | GET, PATCH | `me/` | Profile, stats, badges; PATCH `{display_name}` |
@@ -125,7 +156,7 @@ backend/
       badges.py      badge rules
       words.py       word banks per category, daily word picker
     views.py, urls.py, consumers.py, auth.py
-    tests/           41 tests
+    tests/           42 tests
 frontend/
   src/
     lib/             API client, Firebase, auth context
@@ -138,4 +169,4 @@ frontend/
 - **Data storage:** game data lives in Django's database (SQLite locally, swap in Postgres for deployment). Firebase handles sign-in only. The 1-pager mentioned Firestore for storage; keeping data in Django gives us real models, migrations, and admin pages (`/admin/` after `python manage.py createsuperuser`). If the team wants Firestore instead, the change is contained to the models and views.
 - **Dictionary outages:** if the API is unreachable, guesses are accepted by default so play isn't blocked. Set `DICTIONARY_FAIL_OPEN=false` to reject them instead.
 - **Adding words:** edit the lists in `backend/game/services/words.py` (uppercase, 4 to 8 letters).
-- **Deploying multiplayer with more than one server process:** install `channels-redis` and set `REDIS_URL`.
+- **Running more than one server process:** install `channels-redis` and set `REDIS_URL`. The free Render setup uses one process, so it isn't needed there.

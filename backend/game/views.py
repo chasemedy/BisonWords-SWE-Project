@@ -66,6 +66,24 @@ def badge_list(request):
     return Response([badge_payload(code) for code in BADGES])
 
 
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def public_config(request):
+    """Firebase web config for the React app, read at run time so it can be set
+    on the server without rebuilding the frontend. These values are public by
+    design; the private service-account key never leaves the server."""
+    import os
+
+    keys = {
+        "apiKey": os.environ.get("FIREBASE_WEB_API_KEY", ""),
+        "authDomain": os.environ.get("FIREBASE_AUTH_DOMAIN", ""),
+        "projectId": os.environ.get("FIREBASE_PROJECT_ID", ""),
+        "appId": os.environ.get("FIREBASE_APP_ID", ""),
+    }
+    enabled = all(keys[k] for k in ("apiKey", "authDomain", "projectId"))
+    return Response({"firebase": keys if enabled else None})
+
+
 # ---- Profile -------------------------------------------------------------
 
 
